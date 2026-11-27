@@ -1,0 +1,12 @@
+{
+  "text_classifier": {
+    "algorithm": "TF-IDF (1-2 grams) + Multinomial Naive Bayes",
+    "samples": 96,
+    "validation_accuracy": 87.5
+  },
+  "url_classifier": {
+    "algorithm": "15-Feature Lexical Extractor + Standardized Logistic Regression",
+    "samples": 86,
+    "validation_accuracy": 95.0
+  }
+}

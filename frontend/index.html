@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satark — Phishing Link & Scam Message Checker</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-shield">स</div>
+        <div>
+          <div class="brand-name">Satark <span style="color:#2563eb;font-weight:600;font-size:0.9rem;">• सतर्क</span></div>
+          <div class="brand-tag" data-i18n="brandTag">Link & Scam Message Safety Checker</div>
+        </div>
+      </div>
+
+      <div class="tab-nav" role="tablist">
+        <button class="tab-btn active" data-tab="checker" data-i18n="tabChecker" type="button">Check Link / Message</button>
+        <button class="tab-btn" data-tab="tips" data-i18n="tabTips" type="button">Scam Tips</button>
+        <button class="tab-btn" data-tab="history" data-i18n="tabHistory" type="button">History</button>
+      </div>
+
+      <button id="langToggleBtn" class="lang-toggle" type="button">हिंदी में देखें</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: CHECKER -->
+    <div id="view-checker">
+      <section class="hero">
+        <h1 data-i18n="heroTitle">Is this link or message safe?</h1>
+        <p data-i18n="heroDesc">
+          Paste any SMS, WhatsApp forward, or website link about KYC, prizes, jobs, or parcel deliveries to check for scams in seconds.
+        </p>
+      </section>
+
+      <section class="card">
+        <label for="inputText" class="input-label" data-i18n="inputLabel">Paste link or message text</label>
+        <textarea
+          id="inputText"
+          class="analyzer-textarea"
+          placeholder="Example: URGENT: Your SBI YONO account will be blocked today. Update KYC at http://sbi-kyc-update.xyz"
+        ></textarea>
+
+        <div class="preset-section">
+          <span class="preset-label" data-i18n="presetHint">Try an example:</span>
+          <div id="presetRow" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+
+        <div class="action-bar">
+          <span class="helper-note" data-i18n="privacyNote">
+            Checks suspicious links, look-alike domains, and common scam phrases instantly.
+          </span>
+          <div class="btn-group">
+            <button id="clearBtn" class="btn-secondary" type="button" data-i18n="clearBtn">Clear</button>
+            <button id="analyzeBtn" class="btn-primary" type="button" data-i18n="analyzeBtn">Check Safety</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULT CARD -->
+      <section id="resultSection" class="card hidden">
+        <div id="verdictBanner" class="verdict-banner verdict-Safe">
+          <div class="verdict-top">
+            <div class="verdict-title-row">
+              <div id="verdictIcon" class="verdict-icon icon-Safe">✓</div>
+              <div>
+                <div id="riskLevelText" class="verdict-level text-Safe">Safe</div>
+              </div>
+            </div>
+            <div class="score-pill">
+              <span data-i18n="riskScoreLabel">Risk Score:</span> <strong id="scoreNumber">0</strong>/100
+            </div>
+          </div>
+
+          <div class="risk-meter-track">
+            <div id="riskMeterFill" class="risk-meter-fill fill-Safe" style="width:0%;"></div>
+          </div>
+
+          <p id="riskSummary" class="verdict-summary"></p>
+        </div>
+
+        <div class="sub-heading" data-i18n="highlightedLabel">Checked Content (Suspicious parts highlighted)</div>
+        <div id="highlightedInput" class="highlighted-box"></div>
+
+        <div class="columns-2">
+          <div class="sub-panel">
+            <div class="sub-heading" data-i18n="reasonsLabel">Why it got this result</div>
+            <ul id="reasonsList" class="clean-list"></ul>
+          </div>
+
+          <div class="sub-panel">
+            <div class="sub-heading" data-i18n="adviceLabel">What you should do</div>
+            <ul id="adviceList" class="clean-list"></ul>
+          </div>
+        </div>
+
+        <div class="helpline-box" data-i18n="helplineBanner">
+          Already clicked a scam link or lost money? Call India Cyber Crime Helpline 1930 or report at cybercrime.gov.in immediately.
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: SCAM TIPS -->
+    <div id="view-tips" class="hidden">
+      <section class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" data-i18n="tipsTitle">How to Recognise Common Scams</h2>
+            <p class="helper-note" data-i18n="tipsSub">Simple warning signs every student and parent should know.</p>
+          </div>
+        </div>
+        <div id="tipsGrid" class="columns-2"></div>
+        <div class="helpline-box" data-i18n="helplineBanner">
+          Already clicked a scam link or lost money? Call India Cyber Crime Helpline 1930 or report at cybercrime.gov.in immediately.
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 3: HISTORY -->
+    <div id="view-history" class="hidden">
+      <section class="card">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="historyTitle">Checked Links & Messages History</h2>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="ALL" data-i18n="filterAll" type="button">All</button>
+            <button class="filter-btn" data-filter="Dangerous" data-i18n="filterDangerous" type="button">Dangerous</button>
+            <button class="filter-btn" data-filter="Suspicious" data-i18n="filterSuspicious" type="button">Suspicious</button>
+            <button class="filter-btn" data-filter="Safe" data-i18n="filterSafe" type="button">Safe</button>
+            <button id="clearHistoryBtn" class="btn-secondary" style="padding:6px 12px;font-size:0.8rem;" data-i18n="clearHistoryBtn" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box"><span data-i18n="statTotal">Total Checked</span><strong id="statTotal">0</strong></div>
+          <div class="stat-box"><span data-i18n="statDangerous" style="color:#b91c1c;">Dangerous</span><strong id="statDangerous" style="color:#dc2626;">0</strong></div>
+          <div class="stat-box"><span data-i18n="statSuspicious" style="color:#b45309;">Suspicious</span><strong id="statSuspicious" style="color:#d97706;">0</strong></div>
+          <div class="stat-box"><span data-i18n="statSafe" style="color:#15803d;">Safe</span><strong id="statSafe" style="color:#16a34a;">0</strong></div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th data-i18n="colVerdict">Verdict</th>
+                <th data-i18n="colScore">Risk Score</th>
+                <th data-i18n="colInput">Checked Link / Message</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Satark • Helping Students & Parents Stay Safe Online
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
