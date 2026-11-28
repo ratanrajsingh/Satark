@@ -15,18 +15,22 @@ from backend.train_model import (
 )
 
 _MODEL_CACHE: dict[str, Any] | None = None
+_MODEL_MTIME: float | None = None
 
 
 def _ensure_models_loaded() -> dict[str, Any]:
-    """Load cached ML models from disk, training them automatically if absent."""
-    global _MODEL_CACHE
-    if _MODEL_CACHE is not None:
-        return _MODEL_CACHE
-
-    if not Path(MODEL_BUNDLE_PATH).exists():
+    """Load cached ML models from disk, auto-reloading if retrained on disk."""
+    global _MODEL_CACHE, _MODEL_MTIME
+    bundle_path = Path(MODEL_BUNDLE_PATH)
+    if not bundle_path.exists():
         train_and_save_models()
 
-    _MODEL_CACHE = json.loads(Path(MODEL_BUNDLE_PATH).read_text(encoding="utf-8"))
+    current_mtime = bundle_path.stat().st_mtime
+    if _MODEL_CACHE is not None and _MODEL_MTIME == current_mtime:
+        return _MODEL_CACHE
+
+    _MODEL_CACHE = json.loads(bundle_path.read_text(encoding="utf-8"))
+    _MODEL_MTIME = current_mtime
     return _MODEL_CACHE
 
 

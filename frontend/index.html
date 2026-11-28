@@ -1,166 +1,458 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Satark — Phishing Link & Scam Message Checker</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Satark • सतर्क — Phishing &amp; Scam Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/styles.css?v=8"/>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-shield">स</div>
-        <div>
-          <div class="brand-name">Satark <span style="color:#2563eb;font-weight:600;font-size:0.9rem;">• सतर्क</span></div>
-          <div class="brand-tag" data-i18n="brandTag">Link & Scam Message Safety Checker</div>
-        </div>
-      </div>
 
-      <div class="tab-nav" role="tablist">
-        <button class="tab-btn active" data-tab="checker" data-i18n="tabChecker" type="button">Check Link / Message</button>
-        <button class="tab-btn" data-tab="tips" data-i18n="tabTips" type="button">Scam Tips</button>
-        <button class="tab-btn" data-tab="history" data-i18n="tabHistory" type="button">History</button>
-      </div>
+<div class="scroll-progress" id="scrollProgress"></div>
 
-      <button id="langToggleBtn" class="lang-toggle" type="button">हिंदी में देखें</button>
+<!-- ══════════════════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo" onclick="showView('home')">
+    <div class="nav-logo-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="satarkLogoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#00d2ff"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 2.2L4.2 5.4V11.3C4.2 16.4 7.5 21 12 22.3C16.5 21 19.8 16.4 19.8 11.3V5.4L12 2.2Z"
+              stroke="url(#satarkLogoGrad)" stroke-width="1.9" fill="rgba(37,99,255,0.22)"/>
+        <path d="M8.8 12.1L11.1 14.4L15.6 9.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
     </div>
-  </header>
+    <div>
+      <div class="nav-logo-text">Satark <span>• सतर्क</span></div>
+      <span class="nav-logo-sub">Cyber Shield</span>
+    </div>
+  </div>
 
-  <main class="container">
-    <!-- VIEW 1: CHECKER -->
-    <div id="view-checker">
-      <section class="hero">
-        <h1 data-i18n="heroTitle">Is this link or message safe?</h1>
-        <p data-i18n="heroDesc">
-          Paste any SMS, WhatsApp forward, or website link about KYC, prizes, jobs, or parcel deliveries to check for scams in seconds.
-        </p>
-      </section>
+  <div class="nav-right">
+    <button id="langToggleBtn" class="nav-lang" type="button">हिंदी में देखें</button>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu" type="button">
+      <div class="ham-bar"></div>
+      <div class="ham-bar"></div>
+      <div class="ham-bar"></div>
+    </button>
+  </div>
+</nav>
 
-      <section class="card">
-        <label for="inputText" class="input-label" data-i18n="inputLabel">Paste link or message text</label>
-        <textarea
-          id="inputText"
-          class="analyzer-textarea"
-          placeholder="Example: URGENT: Your SBI YONO account will be blocked today. Update KYC at http://sbi-kyc-update.xyz"
-        ></textarea>
+<!-- ══════════════════════════════════════════════════════
+     NAV OVERLAY (slide-in panel)
+══════════════════════════════════════════════════════ -->
+<div class="nav-overlay" id="navOverlay">
+  <div class="nav-backdrop" id="navBackdrop"></div>
+  <div class="nav-panel">
+    <p class="nav-panel-label">Navigation</p>
+    <div class="nav-links">
+      <button class="nav-link active" data-view="home" type="button">
+        <span class="nav-link-icon">🏠</span> Home
+      </button>
+      <button class="nav-link" data-view="checker" type="button">
+        <span class="nav-link-icon">🔍</span> <span data-i18n="tabChecker">Check Link / SMS</span>
+      </button>
+      <button class="nav-link" data-view="email-nav" type="button">
+        <span class="nav-link-icon">📧</span> <span data-i18n="modeEmail">Email Fraud</span>
+      </button>
+      
+      <button class="nav-link" data-view="bulk-nav" type="button">
+        <span class="nav-link-icon">📋</span> Bulk Check
+      </button>
+      <button class="nav-link" data-view="tips" type="button">
+        <span class="nav-link-icon">📚</span> <span data-i18n="tabTips">Scam Tips</span>
+      </button>
+      <button class="nav-link" data-view="history" type="button">
+        <span class="nav-link-icon">🕑</span> <span data-i18n="tabHistory">History</span>
+      </button>
+      <a class="nav-link" href="/guard" target="_blank" rel="noopener noreferrer"
+         style="margin-top:8px;border:1px solid rgba(37,99,255,0.28);background:rgba(37,99,255,0.08);color:#93c5fd;text-decoration:none;justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:14px;">
+          <span class="nav-link-icon">🛡</span>
+          <span>Messages &amp; UPI Guard</span>
+        </span>
+        <span style="font-size:0.7rem;padding:2px 7px;border-radius:12px;background:rgba(248,113,113,0.18);color:#fca5a5;font-weight:700;">LIVE ↗</span>
+      </a>
+      <a class="nav-link" href="/mirror" target="_blank" rel="noopener noreferrer"
+         style="margin-top:6px;border:1px solid rgba(34,211,238,0.32);background:rgba(34,211,238,0.08);color:#67e8f9;text-decoration:none;justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:14px;">
+          <span class="nav-link-icon">🔮</span>
+          <span>Zero-Risk Safe Mirror</span>
+        </span>
+        <span style="font-size:0.7rem;padding:2px 7px;border-radius:12px;background:rgba(34,211,238,0.18);color:#a5f3fc;font-weight:700;">X-RAY ↗</span>
+      </a>
+      <a class="nav-link" href="/sanity-lock" target="_blank" rel="noopener noreferrer"
+         style="margin-top:6px;border:1px solid rgba(251,191,36,0.34);background:rgba(251,191,36,0.08);color:#fde68a;text-decoration:none;justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:14px;">
+          <span class="nav-link-icon">🔒</span>
+          <span>20s Sanity Lock</span>
+        </span>
+        <span style="font-size:0.7rem;padding:2px 7px;border-radius:12px;background:rgba(251,191,36,0.18);color:#fde68a;font-weight:700;">ESCROW ↗</span>
+      </a>
+    </div>
+    <div class="nav-panel-footer">
+      <p>Built for <strong>OVERCLOCK 26'</strong><br/>Team Zero Gravity — SW-16</p>
+    </div>
+  </div>
+</div>
 
-        <div class="preset-section">
-          <span class="preset-label" data-i18n="presetHint">Try an example:</span>
-          <div id="presetRow" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+<!-- ══════════════════════════════════════════════════════
+     VIEW: HOME
+══════════════════════════════════════════════════════ -->
+<div id="view-home">
+
+  <!-- Hero -->
+  <section class="hero-section">
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+
+    <div class="hero-inner container">
+      <div class="hero-eyebrow">
+        <span class="dot"></span>
+        Live Protection Active
+      </div>
+
+      <h1 class="hero-title">
+        <span class="line">Every link.</span>
+        <span class="line">Every message.</span>
+        <span class="line accent" data-i18n="heroTitle">Checked.</span>
+      </h1>
+
+      <p class="hero-sub" data-i18n="heroDesc">
+        India's first bilingual phishing detector. Powered by AI trained
+        on 5,800+ real Indian scam patterns. Works on links, SMS, emails and screenshots.
+      </p>
+
+      <div class="hero-ctas">
+        <button class="cta-primary" onclick="startChecking()">
+          Start Checking <span class="cta-arrow">→</span>
+        </button>
+        <button class="cta-ghost" onclick="showView('tips')">
+          How scams work ↓
+        </button>
+      </div>
+
+      <!-- Live Stats -->
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-num" id="lsThreats">–</div>
+          <small>Threats Blocked</small>
+        </div>
+        <div class="hstat-div"></div>
+        <div class="hstat">
+          <div class="hstat-num" id="lsTotal">–</div>
+          <small>Total Checked</small>
+        </div>
+        <div class="hstat-div"></div>
+        <div class="hstat">
+          <div class="hstat-num" id="lsSafe">–</div>
+          <small>Safe Links</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Cards -->
+  <section class="features-section">
+    <div class="container-lg">
+      <p class="features-label">What Satark detects</p>
+      <h2 class="features-title">Complete scam protection in one tool.</h2>
+
+      <div class="features-grid">
+        <div class="feat-card reveal">
+          <div class="feat-icon">🔗</div>
+          <h3>Link &amp; SMS Checker</h3>
+          <p>Paste any suspicious URL or SMS. Detects fake domains, unicode tricks, typosquatting, and IP-based phishing links.</p>
+          <span class="feat-tag">Rule + ML Hybrid</span>
+        </div>
+        <div class="feat-card reveal reveal-delay-1">
+          <div class="feat-icon">📧</div>
+          <h3>Email Fraud Analyzer</h3>
+          <p>Checks sender spoofing, reply-to mismatches, fake bank subjects, and dangerous attachments like .apk files.</p>
+          <span class="feat-tag">Header Analysis</span>
+        </div>
+        <div class="feat-card reveal reveal-delay-2">
+          <div class="feat-icon">🖼</div>
+          <h3>Screenshot / Image OCR</h3>
+          <p>Upload a WhatsApp screenshot. OCR extracts hidden text and links from images and scans them automatically.</p>
+          <span class="feat-tag">Windows OCR</span>
+        </div>
+        <div class="feat-card reveal reveal-delay-3">
+          <div class="feat-icon">📋</div>
+          <h3>Bulk Link Check</h3>
+          <p>Got a forward with 5 links? Paste them all at once. Checks every link and shows you which is most dangerous.</p>
+          <span class="feat-tag">Up to 5 links</span>
+        </div>
+        <div class="feat-card reveal reveal-delay-4">
+          <div class="feat-icon">🌐</div>
+          <h3>Chrome Extension</h3>
+          <p>Real-time badge on every site you visit. Warns you before you even click. Works offline with heuristics.</p>
+          <span class="feat-tag">Manifest V3</span>
+        </div>
+        <div class="feat-card reveal reveal-delay-1">
+          <div class="feat-icon">🇮🇳</div>
+          <h3>Bilingual — EN + हिंदी</h3>
+          <p>Full English and Hindi support. Designed for India — covers KYC fraud, UPI scams, Aadhaar phishing and more.</p>
+          <span class="feat-tag">India-first</span>
+        </div>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div style="text-align:center;margin-top:52px;">
+        <button class="cta-primary" onclick="startChecking()" style="font-size:1rem;padding:16px 40px;">
+          Try It Now — It's Free <span class="cta-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <strong>Satark • सतर्क</strong> — OVERCLOCK 26' AWS Hackathon | Team Zero Gravity (SW-16) &nbsp;·&nbsp;
+    Cyber Helpline: <a href="tel:1930">1930</a> &nbsp;·&nbsp; <a href="https://cybercrime.gov.in" target="_blank">cybercrime.gov.in</a>
+  </footer>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW: CHECKER
+══════════════════════════════════════════════════════ -->
+<div id="view-checker" class="hidden">
+  <div class="view-wrap container">
+
+    <div class="view-title-row">
+      <button class="view-back" onclick="showView('home')" title="Back to Home">←</button>
+      <div>
+        <div class="view-heading" data-i18n="tabChecker">Check Link / Message</div>
+        <div class="view-sub">Paste a suspicious link, SMS, email or upload a screenshot.</div>
+      </div>
+    </div>
+
+    <!-- Checker Card -->
+    <div class="checker-card reveal visible">
+
+      <!-- Mode Tabs -->
+      <div class="mode-bar">
+        <button class="mode-pill active" data-mode="text" type="button">Link / SMS</button>
+        <button class="mode-pill" data-mode="email" type="button">Email Fraud</button>
+        <button class="mode-pill" data-mode="image" type="button">Screenshot / Image</button>
+        <button class="mode-pill" data-mode="bulk" type="button">Bulk Check</button>
+      </div>
+
+      <div class="card-body">
+
+        <!-- Mode 1: Link / SMS -->
+        <div id="mode-text">
+          <label for="inputText" class="input-label" data-i18n="inputLabel">Paste link or message text</label>
+          <textarea id="inputText" class="analyzer-textarea"
+            placeholder="Example: URGENT: Your SBI YONO account will be blocked today. Update KYC at http://sbi-kyc-update.xyz"></textarea>
+          <div class="preset-section">
+            <span class="preset-label" data-i18n="presetHint">Try an example →</span>
+            <div id="presetRow" class="preset-row"></div>
+          </div>
         </div>
 
+        <!-- Mode 2: Email Fraud -->
+        <div id="mode-email" class="hidden">
+          <div class="input-row" style="margin-bottom:14px;">
+            <div>
+              <label for="emailSender" class="input-label" data-i18n="emailSenderLabel">From (Sender)</label>
+              <input id="emailSender" class="input-field" type="text"
+                placeholder="e.g. SBI Support &lt;sbi-kyc-alert@gmail.com&gt;"/>
+            </div>
+            <div>
+              <label for="emailReplyTo" class="input-label" data-i18n="emailReplyLabel">Reply-To (Optional)</label>
+              <input id="emailReplyTo" class="input-field" type="text"
+                placeholder="e.g. verify@random-domain.xyz"/>
+            </div>
+          </div>
+          <label for="emailSubject" class="input-label" data-i18n="emailSubjectLabel">Subject</label>
+          <input id="emailSubject" class="input-field" type="text"
+            placeholder="e.g. URGENT: Your bank KYC is suspended"
+            style="margin-bottom:14px;"/>
+          <label for="emailBody" class="input-label" data-i18n="emailBodyLabel">Email Body</label>
+          <textarea id="emailBody" class="analyzer-textarea" placeholder="Paste the full email content here..."></textarea>
+          <div class="preset-section">
+            <button id="emailPresetBtn" class="preset-btn" type="button" data-i18n="emailPresetBtn">
+              📧 Try Fake Bank Email Example
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 3: Screenshot / Image -->
+        <div id="mode-image" class="hidden">
+          <label class="input-label" data-i18n="imageLabel">Upload Screenshot or Image</label>
+          <label for="imageFileInput" class="upload-dropzone">
+            <div class="upload-icon">🖼</div>
+            <strong id="imageFileName" data-i18n="imageDropHint">Click to select PNG, JPG, or WEBP</strong>
+            <small data-i18n="imageSubHint">OCR extracts text &amp; hidden links from screenshots automatically</small>
+          </label>
+          <input id="imageFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"/>
+        </div>
+
+        <!-- Mode 4: Bulk Check -->
+        <div id="mode-bulk" class="hidden">
+          <label for="bulkInput" class="input-label">Paste up to 5 links (one per line)</label>
+          <textarea id="bulkInput" class="analyzer-textarea" style="min-height:130px;"
+            placeholder="https://sbi-kyc-update.xyz&#10;https://bit.ly/job-offer&#10;https://www.amazon.in/order&#10;https://indiapost-parcel.click/pay&#10;https://google.com"></textarea>
+          <p class="helper-note" style="margin-top:8px;">
+            Checks multiple forwarded links at once.
+          </p>
+          <div id="bulkResults"></div>
+        </div>
+
+        <!-- Action Bar -->
         <div class="action-bar">
           <span class="helper-note" data-i18n="privacyNote">
-            Checks suspicious links, look-alike domains, and common scam phrases instantly.
+            Instant check — no data stored on external servers.
           </span>
           <div class="btn-group">
-            <button id="clearBtn" class="btn-secondary" type="button" data-i18n="clearBtn">Clear</button>
-            <button id="analyzeBtn" class="btn-primary" type="button" data-i18n="analyzeBtn">Check Safety</button>
+            <button id="clearBtn" class="btn-secondary" type="button" data-i18n="clearBtn">✕ Clear</button>
+            <button id="analyzeBtn" class="btn-primary" type="button" data-i18n="analyzeBtn">🔍 Check Safety</button>
           </div>
         </div>
-      </section>
 
-      <!-- RESULT CARD -->
-      <section id="resultSection" class="card hidden">
-        <div id="verdictBanner" class="verdict-banner verdict-Safe">
-          <div class="verdict-top">
-            <div class="verdict-title-row">
-              <div id="verdictIcon" class="verdict-icon icon-Safe">✓</div>
-              <div>
-                <div id="riskLevelText" class="verdict-level text-Safe">Safe</div>
-              </div>
-            </div>
-            <div class="score-pill">
-              <span data-i18n="riskScoreLabel">Risk Score:</span> <strong id="scoreNumber">0</strong>/100
+      </div>
+    </div>
+
+    <!-- Result Card -->
+    <div id="resultSection" class="result-card hidden">
+      <div id="verdictBanner" class="verdict-banner verdict-Safe">
+        <div class="verdict-top">
+          <div class="verdict-left">
+            <div id="verdictIcon" class="verdict-icon icon-Safe">✓</div>
+            <div>
+              <div id="riskLevelText" class="verdict-level text-Safe">Safe</div>
+              <div class="verdict-sub" data-i18n="riskScoreLabel">Risk Score</div>
             </div>
           </div>
-
-          <div class="risk-meter-track">
-            <div id="riskMeterFill" class="risk-meter-fill fill-Safe" style="width:0%;"></div>
+          <div class="score-box">
+            <div class="score-label-sm" data-i18n="riskScoreLabel">Risk Score</div>
+            <div><span class="score-num" id="scoreNumber">0</span><span class="score-denom">/100</span></div>
           </div>
-
-          <p id="riskSummary" class="verdict-summary"></p>
         </div>
+        <div class="risk-track">
+          <div id="riskMeterFill" class="risk-fill fill-Safe" style="width:0%"></div>
+        </div>
+        <p id="riskSummary" class="verdict-summary"></p>
+      </div>
 
-        <div class="sub-heading" data-i18n="highlightedLabel">Checked Content (Suspicious parts highlighted)</div>
+      <div class="result-body">
+        <div class="sub-heading" data-i18n="highlightedLabel">Checked Content</div>
         <div id="highlightedInput" class="highlighted-box"></div>
 
-        <div class="columns-2">
-          <div class="sub-panel">
+        <div class="result-cols">
+          <div>
             <div class="sub-heading" data-i18n="reasonsLabel">Why it got this result</div>
             <ul id="reasonsList" class="clean-list"></ul>
           </div>
-
-          <div class="sub-panel">
-            <div class="sub-heading" data-i18n="adviceLabel">What you should do</div>
-            <ul id="adviceList" class="clean-list"></ul>
-          </div>
-        </div>
-
-        <div class="helpline-box" data-i18n="helplineBanner">
-          Already clicked a scam link or lost money? Call India Cyber Crime Helpline 1930 or report at cybercrime.gov.in immediately.
-        </div>
-      </section>
-    </div>
-
-    <!-- VIEW 2: SCAM TIPS -->
-    <div id="view-tips" class="hidden">
-      <section class="card">
-        <div class="section-header">
           <div>
-            <h2 class="section-title" data-i18n="tipsTitle">How to Recognise Common Scams</h2>
-            <p class="helper-note" data-i18n="tipsSub">Simple warning signs every student and parent should know.</p>
+            <div class="sub-heading" data-i18n="adviceLabel">What you should do</div>
+            <ul id="adviceList" class="clean-list advice-list"></ul>
           </div>
         </div>
-        <div id="tipsGrid" class="columns-2"></div>
+
         <div class="helpline-box" data-i18n="helplineBanner">
-          Already clicked a scam link or lost money? Call India Cyber Crime Helpline 1930 or report at cybercrime.gov.in immediately.
+          Already clicked a scam link or lost money? Call India Cyber Crime Helpline
+          <strong>1930</strong> or report at <strong>cybercrime.gov.in</strong> immediately.
         </div>
-      </section>
+      </div>
     </div>
 
-    <!-- VIEW 3: HISTORY -->
-    <div id="view-history" class="hidden">
-      <section class="card">
-        <div class="section-header">
-          <h2 class="section-title" data-i18n="historyTitle">Checked Links & Messages History</h2>
-          <div class="filter-row">
-            <button class="filter-btn active" data-filter="ALL" data-i18n="filterAll" type="button">All</button>
-            <button class="filter-btn" data-filter="Dangerous" data-i18n="filterDangerous" type="button">Dangerous</button>
-            <button class="filter-btn" data-filter="Suspicious" data-i18n="filterSuspicious" type="button">Suspicious</button>
-            <button class="filter-btn" data-filter="Safe" data-i18n="filterSafe" type="button">Safe</button>
-            <button id="clearHistoryBtn" class="btn-secondary" style="padding:6px 12px;font-size:0.8rem;" data-i18n="clearHistoryBtn" type="button">Clear</button>
-          </div>
-        </div>
+  </div>
+</div>
 
-        <div class="stats-grid">
-          <div class="stat-box"><span data-i18n="statTotal">Total Checked</span><strong id="statTotal">0</strong></div>
-          <div class="stat-box"><span data-i18n="statDangerous" style="color:#b91c1c;">Dangerous</span><strong id="statDangerous" style="color:#dc2626;">0</strong></div>
-          <div class="stat-box"><span data-i18n="statSuspicious" style="color:#b45309;">Suspicious</span><strong id="statSuspicious" style="color:#d97706;">0</strong></div>
-          <div class="stat-box"><span data-i18n="statSafe" style="color:#15803d;">Safe</span><strong id="statSafe" style="color:#16a34a;">0</strong></div>
-        </div>
 
-        <div style="overflow-x:auto;">
-          <table class="history-table">
-            <thead>
-              <tr>
-                <th data-i18n="colVerdict">Verdict</th>
-                <th data-i18n="colScore">Risk Score</th>
-                <th data-i18n="colInput">Checked Link / Message</th>
-              </tr>
-            </thead>
-            <tbody id="historyBody"></tbody>
-          </table>
-        </div>
-      </section>
+<!-- ══════════════════════════════════════════════════════
+     VIEW: TIPS
+══════════════════════════════════════════════════════ -->
+<div id="view-tips" class="hidden">
+  <div class="view-wrap container">
+    <div class="view-title-row">
+      <button class="view-back" onclick="showView('home')">←</button>
+      <div>
+        <div class="view-heading" data-i18n="tipsTitle">How to Recognise Common Scams</div>
+        <div class="view-sub" data-i18n="tipsSub">Simple warning signs every student and parent should know.</div>
+      </div>
     </div>
-  </main>
+    <div id="tipsGrid" class="tips-grid"></div>
+    <div class="helpline-box" style="margin-top:28px;" data-i18n="helplineBanner">
+      Already clicked a scam link or lost money? Call India Cyber Crime Helpline
+      <strong>1930</strong> or report at <strong>cybercrime.gov.in</strong> immediately.
+    </div>
+  </div>
+</div>
 
-  <footer class="footer">
-    Satark • Helping Students & Parents Stay Safe Online
-  </footer>
 
-  <script src="/static/app.js"></script>
+<!-- ══════════════════════════════════════════════════════
+     VIEW: HISTORY
+══════════════════════════════════════════════════════ -->
+<div id="view-history" class="hidden">
+  <div class="view-wrap container">
+    <div class="view-title-row">
+      <button class="view-back" onclick="showView('home')">←</button>
+      <div>
+        <div class="view-heading" data-i18n="historyTitle">Checked Links &amp; Messages</div>
+        <div class="view-sub">Click any row to re-check it.</div>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-bottom:16px;">
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="ALL" data-i18n="filterAll" type="button">All</button>
+        <button class="filter-btn" data-filter="Dangerous" data-i18n="filterDangerous" type="button">🔴 Dangerous</button>
+        <button class="filter-btn" data-filter="Suspicious" data-i18n="filterSuspicious" type="button">🟡 Suspicious</button>
+        <button class="filter-btn" data-filter="Safe" data-i18n="filterSafe" type="button">🟢 Safe</button>
+        <button id="clearHistoryBtn" class="btn-secondary"
+          style="padding:6px 14px;font-size:0.75rem;" type="button">🗑 Clear</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span data-i18n="statTotal">Total Checked</span>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="stat-box">
+        <span data-i18n="statDangerous" style="color:var(--red)">Dangerous</span>
+        <strong id="statDangerous" style="color:var(--red)">0</strong>
+      </div>
+      <div class="stat-box">
+        <span data-i18n="statSuspicious" style="color:var(--amber)">Suspicious</span>
+        <strong id="statSuspicious" style="color:var(--amber)">0</strong>
+      </div>
+      <div class="stat-box">
+        <span data-i18n="statSafe" style="color:var(--green)">Safe</span>
+        <strong id="statSafe" style="color:var(--green)">0</strong>
+      </div>
+    </div>
+
+    <div class="hist-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th data-i18n="colVerdict">Verdict</th>
+            <th data-i18n="colScore">Risk Score</th>
+            <th data-i18n="colInput">Checked Link / Message</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<button id="scrollTopBtn" class="scroll-top-btn" type="button" title="Back to top">↑ Back to Top</button>
+
+<script src="/static/app.js?v=8"></script>
 </body>
 </html>

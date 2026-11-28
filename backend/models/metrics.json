@@ -1,12 +1,16 @@
 {
   "text_classifier": {
     "algorithm": "TF-IDF (1-2 grams) + Multinomial Naive Bayes",
-    "samples": 96,
-    "validation_accuracy": 87.5
+    "dataset": "UCI SMS Spam Collection (5574 public SMS) + 148 Indian UPI/KYC/APK Scam & Safe Samples",
+    "samples": 6018,
+    "validation_accuracy": 97.6,
+    "precision": 100.0,
+    "recall": 85.2,
+    "f1_score": 92.0
   },
   "url_classifier": {
     "algorithm": "15-Feature Lexical Extractor + Standardized Logistic Regression",
-    "samples": 86,
-    "validation_accuracy": 95.0
+    "samples": 146,
+    "validation_accuracy": 100.0
   }
 }

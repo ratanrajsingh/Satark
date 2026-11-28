@@ -1,104 +1,240 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Satark Extension</title>
-  <style>
-    body {
-      width: 340px;
-      margin: 0;
-      padding: 14px;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: #0f172a;
-      color: #f1f5f9;
-    }
-    .hdr {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .title {
-      font-weight: 800;
-      font-size: 1rem;
-    }
-    textarea {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: 76px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: #060a13;
-      color: #f1f5f9;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      resize: vertical;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.84rem;
-    }
-    .btn-check {
-      flex: 1;
-      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
-      color: #fff;
-    }
-    .btn-tab {
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-    .result {
-      margin-top: 12px;
-      padding: 10px;
-      border-radius: 10px;
-      background: #162036;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      display: none;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.8rem;
-      margin-bottom: 6px;
-    }
-    .Safe { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .Suspicious { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .Dangerous { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    ul {
-      padding-left: 16px;
-      margin: 6px 0 0;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
-  </style>
+<meta charset="UTF-8"/>
+<title>Satark Shield</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  width:360px;min-height:200px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  background:#06090f;color:#f0f4ff;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* HEADER */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 12px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  background:rgba(255,255,255,0.03);
+}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-icon{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,#2563ff,#00d2ff);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:0.85rem;color:#fff;
+  box-shadow:0 0 14px rgba(37,99,255,0.5);
+}
+.brand-name{font-weight:700;font-size:0.9rem;letter-spacing:-0.01em}
+.brand-name span{color:#60a5fa;font-weight:500;font-size:0.74rem;margin-left:4px}
+.header-right{display:flex;align-items:center;gap:7px}
+.lang-btn{
+  padding:4px 10px;border-radius:20px;cursor:pointer;
+  font-size:0.68rem;font-weight:600;
+  background:rgba(37,99,255,0.1);border:1px solid rgba(37,99,255,0.3);
+  color:#60a5fa;transition:all 0.2s;
+}
+.lang-btn:hover{background:rgba(37,99,255,0.2)}
+
+/* CURRENT TAB STRIP */
+.tab-strip{
+  padding:10px 16px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  display:flex;align-items:center;gap:10px;
+}
+.tab-domain{
+  flex:1;font-size:0.78rem;color:#94a3b8;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.tab-scan-btn{
+  padding:5px 12px;border-radius:20px;border:none;cursor:pointer;
+  font-size:0.74rem;font-weight:600;
+  background:linear-gradient(135deg,#2563ff,#00d2ff);color:#fff;
+  transition:all 0.2s;white-space:nowrap;
+}
+.tab-scan-btn:hover{opacity:0.85;transform:translateY(-1px)}
+.tab-scan-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* BODY */
+.body{padding:14px 16px}
+.input-label{
+  font-size:0.67rem;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;color:#475569;margin-bottom:7px;display:block;
+}
+textarea{
+  width:100%;background:#0d1424;border:1px solid rgba(255,255,255,0.09);
+  border-radius:10px;color:#e2e8f0;padding:10px 12px;
+  font-family:inherit;font-size:0.82rem;resize:none;min-height:72px;
+  outline:none;transition:border-color 0.2s;line-height:1.5;
+}
+textarea:focus{border-color:#2563ff;box-shadow:0 0 0 2px rgba(37,99,255,0.15)}
+textarea::placeholder{color:#334155}
+
+.check-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;margin-top:10px;padding:11px;border-radius:10px;border:none;
+  background:linear-gradient(135deg,#2563ff,#00d2ff);
+  color:#fff;font-size:0.88rem;font-weight:700;cursor:pointer;
+  font-family:inherit;transition:all 0.2s;
+  box-shadow:0 4px 16px rgba(37,99,255,0.35);
+}
+.check-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(37,99,255,0.5)}
+.check-btn:active{transform:translateY(0)}
+.check-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* RESULT */
+.result{margin-top:12px;border-radius:12px;overflow:hidden;display:none;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.verdict-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;gap:12px;
+}
+.verdict-bar.Safe{background:rgba(34,197,94,0.10);border:1px solid rgba(34,197,94,0.25)}
+.verdict-bar.Suspicious{background:rgba(245,158,11,0.10);border:1px solid rgba(245,158,11,0.25)}
+.verdict-bar.Dangerous{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3)}
+
+.verdict-left{display:flex;align-items:center;gap:10px}
+.verdict-icon{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;font-weight:800;flex-shrink:0;
+}
+.verdict-icon.Safe{background:rgba(34,197,94,0.15);color:#22c55e}
+.verdict-icon.Suspicious{background:rgba(245,158,11,0.15);color:#f59e0b}
+.verdict-icon.Dangerous{background:rgba(239,68,68,0.15);color:#ef4444}
+
+.verdict-name{font-size:0.95rem;font-weight:700;line-height:1}
+.verdict-name.Safe{color:#22c55e}
+.verdict-name.Suspicious{color:#f59e0b}
+.verdict-name.Dangerous{color:#ef4444}
+.verdict-sub{font-size:0.7rem;color:#64748b;margin-top:3px}
+
+.score-num{font-size:1.4rem;font-weight:800;color:#f0f4ff;line-height:1}
+.score-denom{font-size:0.68rem;color:#475569}
+
+/* Risk bar */
+.risk-bar-wrap{height:3px;background:rgba(255,255,255,0.06)}
+.risk-bar-fill{height:100%;transition:width 0.6s ease}
+.risk-bar-fill.Safe{background:#22c55e}
+.risk-bar-fill.Suspicious{background:#f59e0b}
+.risk-bar-fill.Dangerous{background:#ef4444}
+
+/* Domain info */
+.domain-info{
+  padding:10px 14px;
+  border-top:1px solid rgba(255,255,255,0.06);
+  background:rgba(255,255,255,0.02);
+}
+.domain-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.domain-icon{font-size:0.9rem}
+.domain-text{font-size:0.8rem;color:#94a3b8;word-break:break-all}
+.domain-label{font-size:0.67rem;color:#334155;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px}
+
+/* Reasons */
+.reasons{padding:10px 14px;border-top:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:6px}
+.reason-item{
+  font-size:0.77rem;color:#94a3b8;
+  display:flex;align-items:flex-start;gap:7px;line-height:1.45;
+}
+.reason-dot{
+  width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0;
+}
+.reason-dot.Safe{background:#22c55e}
+.reason-dot.Suspicious{background:#f59e0b}
+.reason-dot.Dangerous{background:#ef4444}
+
+/* Footer */
+.footer{
+  padding:10px 16px;border-top:1px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(0,0,0,0.3);
+}
+.footer-link{
+  font-size:0.7rem;color:#334155;cursor:pointer;
+  text-decoration:none;transition:color 0.2s;
+}
+.footer-link:hover{color:#60a5fa}
+.offline-pill{
+  font-size:0.65rem;padding:2px 8px;border-radius:20px;
+  background:rgba(245,158,11,0.1);color:#f59e0b;
+  border:1px solid rgba(245,158,11,0.25);display:none;
+}
+
+/* Spinner */
+.spinner{
+  display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,0.2);
+  border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
-  <div class="hdr">
-    <div class="title">Satark • सतर्क Shield</div>
-    <button id="langBtn" class="btn-tab" style="padding:4px 8px;font-size:0.74rem;">HI</button>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="brand">
+    <div class="brand-icon">S</div>
+    <div class="brand-name">Satark <span>• सतर्क</span></div>
   </div>
-  <textarea id="popupInput" placeholder="Paste any link or SMS/WhatsApp message..."></textarea>
-  <div class="row">
-    <button id="scanTabBtn" class="btn-tab" type="button">Scan Tab</button>
-    <button id="checkBtn" class="btn-check" type="button">Check Risk</button>
+  <div class="header-right">
+    <span id="offlinePill" class="offline-pill">Offline Mode</span>
+    <button id="langBtn" class="lang-btn" type="button">HI</button>
   </div>
+</div>
+
+<!-- CURRENT TAB -->
+<div class="tab-strip">
+  <div class="tab-domain" id="tabDomain">—</div>
+  <button id="scanTabBtn" class="tab-scan-btn" type="button">🔍 Scan Tab</button>
+</div>
+
+<!-- BODY -->
+<div class="body">
+  <label class="input-label">Or paste any link / SMS message</label>
+  <textarea id="popupInput" placeholder="https://sbi-kyc-update.xyz&#10;or paste any suspicious SMS / WhatsApp message..." rows="3"></textarea>
+  <button id="checkBtn" class="check-btn" type="button">
+    <div class="spinner" id="spinner"></div>
+    <span id="checkBtnText">🛡 Check Safety</span>
+  </button>
+
+  <!-- RESULT -->
   <div id="resultBox" class="result">
-    <div id="verdictBadge" class="badge"></div>
-    <ul id="reasonsUl"></ul>
+    <div id="verdictBar" class="verdict-bar Safe">
+      <div class="verdict-left">
+        <div id="vIcon" class="verdict-icon Safe">✓</div>
+        <div>
+          <div id="vName" class="verdict-name Safe">Safe</div>
+          <div id="vSub" class="verdict-sub">No threats detected</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="score-num" id="vScore">0</div>
+        <div class="score-denom">/100</div>
+      </div>
+    </div>
+    <div class="risk-bar-wrap">
+      <div id="riskFill" class="risk-bar-fill Safe" style="width:0%"></div>
+    </div>
+    <div class="domain-info">
+      <div class="domain-label">Checked URL / Domain</div>
+      <div class="domain-row">
+        <span class="domain-icon">🌐</span>
+        <span class="domain-text" id="vDomain">—</span>
+      </div>
+    </div>
+    <div id="reasonsBox" class="reasons"></div>
   </div>
-  <script src="popup.js"></script>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <a class="footer-link" id="openDashboard" href="#" target="_blank">Open Dashboard ↗</a>
+  <span class="footer-link">Helpline: 1930</span>
+</div>
+
+<script src="popup.js"></script>
 </body>
 </html>

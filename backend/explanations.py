@@ -56,6 +56,22 @@ RULE_TEMPLATES: dict[str, dict[str, str]] = {
         "en": "The message claims to be from {detail}, but the link leads to an unrelated unofficial website.",
         "hi": "यह संदेश {detail} की तरफ से होने का दावा करता है, लेकिन इसका लिंक किसी अलग अनजान वेबसाइट पर ले जाता है।",
     },
+    "email_display_spoof": {
+        "en": "The email sender name pretends to be {detail}, but the actual email address is unofficial.",
+        "hi": "ईमेल भेजने वाले का नाम {detail} जैसा दिखता है, लेकिन असली ईमेल पता आधिकारिक नहीं है।",
+    },
+    "email_reply_mismatch": {
+        "en": "The email 'Reply-To' domain ({detail}) does not match the sender's domain — a classic phishing trick.",
+        "hi": "ईमेल का 'Reply-To' डोमेन ({detail}) भेजने वाले के डोमेन से अलग है — यह फ़िशिंग की आम पहचान है।",
+    },
+    "email_free_webmail_impersonation": {
+        "en": "Uses a free personal email ({detail}) to send urgent bank, job, or government notices.",
+        "hi": "बैंक, नौकरी या सरकारी सूचना भेजने के लिए मुफ्त व्यक्तिगत ईमेल ({detail}) का उपयोग किया गया है।",
+    },
+    "email_risky_attachment": {
+        "en": "Mentions or lures you to open a dangerous file type ({detail}) often used to steal data.",
+        "hi": "संदेश में खतरनाक फाइल ({detail}) खोलने को कहा गया है, जिसका इस्तेमाल डेटा चोरी के लिए होता है।",
+    },
     "risky_tld": {
         "en": "Uses a high-risk domain ending ({detail}) frequently abused for throwaway scam websites.",
         "hi": "यह लिंक एक संदिग्ध डोमेन एक्सटेंशन ({detail}) का उपयोग करता है, जिसका इस्तेमाल अक्सर नकली वेबसाइटें बनाने के लिए होता है।",
@@ -79,6 +95,10 @@ RULE_TEMPLATES: dict[str, dict[str, str]] = {
     "official_domain": {
         "en": "Verified official domain detected ({detail}).",
         "hi": "आधिकारिक और सत्यापित डोमेन ({detail}) की पहचान हुई।",
+    },
+    "unverified_domain": {
+        "en": "This is an unverified third-party website ({detail}), not a recognized official bank, shopping, or government domain.",
+        "hi": "यह एक असत्यापित थर्ड-पार्टी वेबसाइट ({detail}) है — यह किसी मान्यता प्राप्त बैंक, शॉपिंग या सरकारी साइट की सूची में नहीं है।",
     },
     "urgency_threat": {
         "en": "Uses fear or extreme urgency ({detail}) to pressure you into acting fast without thinking.",
@@ -111,6 +131,58 @@ RULE_TEMPLATES: dict[str, dict[str, str]] = {
     "ml_url_phishing": {
         "en": "The structure of this web link matches patterns frequently used in fake websites ({detail}% match).",
         "hi": "इस वेब लिंक की बनावट नकली वेबसाइटों में इस्तेमाल होने वाले पैटर्न से मिलती है ({detail}% समानता)।",
+    },
+    "upi_cashback_trap": {
+        "en": "UPI payment trap detected ({detail}): entering your UPI PIN or approving a upi://pay link ALWAYS deducts money — it never credits cashback or refunds.",
+        "hi": "UPI भुगतान जाल मिला ({detail}): UPI PIN डालने या upi://pay लिंक स्वीकार करने से हमेशा पैसे कटते हैं — कैशबैक या रिफंड कभी नहीं आता।",
+    },
+    "upi_brand_vpa_spoof": {
+        "en": "The UPI ID ({detail}) pretends to be a bank, brand, or support desk using a personal/unverified handle.",
+        "hi": "यह UPI ID ({detail}) निजी हैंडल से बैंक, कंपनी या कस्टमर केयर होने का नाटक कर रही है।",
+    },
+    "upi_pay_link_detected": {
+        "en": "Contains a direct UPI payment trigger ({detail}) inside an unsolicited message — verify payee before tapping.",
+        "hi": "संदेश में सीधा UPI भुगतान लिंक ({detail}) मौजूद है — क्लिक करने से पहले प्राप्तकर्ता की पुष्टि करें।",
+    },
+    "remote_access_scam": {
+        "en": "Asks to install remote screen-sharing app ({detail}) — scammers use this to view your screen and drain bank/UPI apps.",
+        "hi": "रिमोट स्क्रीन-शेयरिंग ऐप ({detail}) इंस्टॉल करने को कह रहा है — ठग इससे आपका फोन देखकर बैंक/UPI खाते खाली करते हैं।",
+    },
+    "apk_scam_lure": {
+        "en": "Pushes an Android .apk file ({detail}) outside Google Play Store — high risk of banking/OTP-stealing malware.",
+        "hi": "Play Store के बाहर से .apk फाइल ({detail}) भेज रहा है — यह OTP और बैंक डेटा चुराने वाला वायरस हो सकता है।",
+    },
+    "digital_arrest_scam": {
+        "en": "Matches 'Digital Arrest' fraud script ({detail}) — Indian police, CBI, or TRAI never arrest or demand money on video calls/SMS.",
+        "hi": "यह 'डिजिटल अरेस्ट' ठगी ({detail}) जैसा है — पुलिस, CBI या TRAI कभी वीडियो कॉल या SMS पर पैसे नहीं मांगते।",
+    },
+    "guard_non_financial_safe": {
+        "en": "Normal non-financial message with no risky links, UPI triggers, or scam patterns.",
+        "hi": "यह सामान्य गैर-वित्तीय संदेश है जिसमें कोई संदिग्ध लिंक, UPI जाल या ठगी का संकेत नहीं है।",
+    },
+    "free_hosting_scam_lure": {
+        "en": "Uses a free hosting link ({detail}) paired with banking, KYC, or prize lures — a common zero-cost phishing trap.",
+        "hi": "बैंक, KYC या इनाम के नाम पर मुफ्त होस्टिंग लिंक ({detail}) का इस्तेमाल किया गया है — यह नकली पेज का आम तरीका है।",
+    },
+    "upi_mandate_trap": {
+        "en": "Contains a UPI AutoPay/mandate trigger ({detail}) that can authorize recurring money deductions from your account.",
+        "hi": "इसमें UPI AutoPay/मैंडेट लिंक ({detail}) है जिससे आपके खाते से बार-बार पैसे कट सकते हैं।",
+    },
+    "mirror_telegram_stealer": {
+        "en": "Attacker X-Ray found a hidden credential-stealing sink ({detail}) inside the page scripts that silently forwards victim data.",
+        "hi": "पेज के कोड में छिपा डेटा-चोरी सिंक ({detail}) मिला जो चुपचाप पीड़ित का OTP/पासवर्ड ठग को भेजता है।",
+    },
+    "mirror_credential_form": {
+        "en": "Contains sensitive banking/OTP/PIN input fields ({detail}) submitting to an unverified destination.",
+        "hi": "इस पेज पर बैंक/OTP/PIN मांगने वाला संदिग्ध फॉर्म ({detail}) मिला जो असत्यापित सर्वर पर डेटा भेजता है।",
+    },
+    "mirror_driveby_payload": {
+        "en": "Attempts an automatic download or hidden redirect to a risky payload ({detail}).",
+        "hi": "यह पेज अपने-आप खतरनाक फाइल डाउनलोड या रीडायरेक्ट ({detail}) करने की कोशिश कर रहा है।",
+    },
+    "mirror_brand_clone": {
+        "en": "Visual Brand Clone detected: Page pretends to be '{detail}' in title/heading while hosted on an unofficial domain.",
+        "hi": "नकली वेबसाइट क्लोन: पेज का शीर्षक '{detail}' होने का नाटक करता है जबकि डोमेन आधिकारिक नहीं है।",
     },
 }
 

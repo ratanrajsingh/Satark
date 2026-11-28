@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Satark Guard • सतर्क — Messages, Gmail &amp; UPI Protection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/styles.css?v=8"/>
+  <style>
+    .page-shell{padding:84px 24px 72px;max-width:1120px;margin:0 auto}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+    .page-title{font-family:var(--head);font-size:clamp(1.6rem,3vw,2.1rem);font-weight:700;letter-spacing:-0.02em;color:var(--t1);margin-bottom:6px}
+    .page-sub{font-size:0.9rem;color:var(--t2);max-width:620px;line-height:1.55}
+    .stats-strip{display:flex;gap:12px;flex-wrap:wrap}
+    .stat-chip{
+      padding:10px 16px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);
+      min-width:105px;text-align:center;
+    }
+    .stat-chip strong{display:block;font-family:var(--head);font-size:1.35rem;line-height:1.1}
+    .stat-chip span{font-size:0.7rem;color:var(--t3);font-weight:600}
+
+    .guard-grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:20px;align-items:start}
+    @media(max-width:940px){.guard-grid{grid-template-columns:1fr}}
+
+    .clean-card{
+      background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;
+    }
+    .clean-card-head{
+      padding:16px 20px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .clean-card-title{font-family:var(--head);font-size:1rem;font-weight:700;color:var(--t1)}
+    .clean-card-body{padding:20px}
+
+    .guard-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .fbtn{
+      padding:5px 12px;border-radius:999px;font-size:0.75rem;font-weight:500;
+      border:1px solid var(--border);background:var(--glass);color:var(--t2);
+      cursor:pointer;font-family:var(--font);transition:all 0.2s;
+    }
+    .fbtn.active{color:var(--blue2);background:rgba(37,99,255,0.12);border-color:rgba(79,141,255,0.35);font-weight:600}
+
+    .feed-list{display:flex;flex-direction:column;gap:10px;max-height:560px;overflow-y:auto;padding-right:4px}
+    .feed-item{
+      padding:14px 16px;border-radius:12px;background:var(--bg1);border:1px solid var(--border);
+      display:flex;align-items:flex-start;gap:12px;
+    }
+    .feed-item.red_dot{border-color:var(--rbrd);background:rgba(248,113,113,0.06)}
+    .feed-item.green_tick{border-color:rgba(52,211,153,0.2)}
+    .dot-marker{
+      width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-top:5px;
+      background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,0.85);
+    }
+    .tick-marker{
+      width:17px;height:17px;border-radius:50%;flex-shrink:0;margin-top:2px;
+      background:var(--gbg);border:1px solid var(--gbrd);color:var(--green);
+      display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:800;
+    }
+    .item-main{flex:1;min-width:0}
+    .item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+    .item-sender{font-weight:600;font-size:0.88rem;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+    .item-tags{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{font-size:0.68rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--t2);background:var(--glass)}
+    .tag.red{color:#fca5a5;background:var(--rbg);border-color:var(--rbrd)}
+    .tag.green{color:#6ee7b7;background:var(--gbg);border-color:var(--gbrd)}
+    .item-preview{font-size:0.82rem;color:var(--t2);line-height:1.45;margin-bottom:8px;word-break:break-word}
+    .item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .item-hint{font-size:0.74rem;font-weight:600}
+    .item-hint.red{color:var(--red)}
+    .item-hint.green{color:var(--green)}
+    .item-btns{display:flex;gap:6px}
+    .mini-btn{
+      padding:4px 10px;border-radius:999px;font-size:0.72rem;font-weight:500;cursor:pointer;
+      border:1px solid var(--border2);background:var(--glass);color:var(--t2);font-family:var(--font);
+    }
+    .mini-btn:hover{color:var(--t1);background:var(--glass2)}
+    .mini-btn.del{border-color:var(--rbrd);color:#fca5a5;background:var(--rbg)}
+
+    .verdict-card{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--bg1);border:1px solid var(--border)}
+    .verdict-card.red_dot{border-color:var(--rbrd);background:rgba(248,113,113,0.07)}
+    .verdict-card.green_tick{border-color:var(--gbrd);background:rgba(52,211,153,0.06)}
+    .upi-box{margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,0.35);border:1px solid var(--border);font-size:0.8rem}
+    .upi-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:6px}
+    .upi-k{color:var(--t3);font-weight:600}
+    .upi-v{color:var(--t1);word-break:break-all}
+    .reasons-ul{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+    .reasons-ul li{font-size:0.8rem;color:var(--t2);line-height:1.45;padding:8px 10px;background:rgba(0,0,0,0.3);border-radius:8px}
+    .guard-empty{padding:36px 16px;text-align:center;color:var(--t3);font-size:0.84rem;line-height:1.65}
+  </style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<nav class="navbar" id="navbar">
+  <a class="nav-logo" href="/">
+    <div class="nav-logo-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="satarkGuardLogoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#00d2ff"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 2.2L4.2 5.4V11.3C4.2 16.4 7.5 21 12 22.3C16.5 21 19.8 16.4 19.8 11.3V5.4L12 2.2Z"
+              stroke="url(#satarkGuardLogoGrad)" stroke-width="1.9" fill="rgba(37,99,255,0.22)"/>
+        <path d="M8.8 12.1L11.1 14.4L15.6 9.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="nav-logo-text">Satark <span>• सतर्क</span></div>
+      <span class="nav-logo-sub">Messages &amp; UPI Guard</span>
+    </div>
+  </a>
+
+  <div class="nav-right">
+    <a class="nav-lang" href="/" style="text-decoration:none;">← Home</a>
+    <button id="langBtn" class="nav-lang" type="button">हिंदी में देखें</button>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu" type="button">
+      <div class="ham-bar"></div>
+      <div class="ham-bar"></div>
+      <div class="ham-bar"></div>
+    </button>
+  </div>
+</nav>
+
+<div class="nav-overlay" id="navOverlay">
+  <div class="nav-backdrop" id="navBackdrop"></div>
+  <div class="nav-panel">
+    <p class="nav-panel-label">Satark Guard</p>
+    <div class="nav-links">
+      <a class="nav-link" href="https://messages.google.com/web" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+        <span class="nav-link-icon">💬</span> Open Google Messages ↗
+      </a>
+      <a class="nav-link" href="https://mail.google.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+        <span class="nav-link-icon">📧</span> Open Gmail Guard ↗
+      </a>
+      <a class="nav-link" href="/mirror" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#67e8f9;">
+        <span class="nav-link-icon">🔮</span> Zero-Risk Safe Mirror ↗
+      </a>
+      <a class="nav-link" href="/sanity-lock" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#fde68a;">
+        <span class="nav-link-icon">🔒</span> 20s Sanity Lock ↗
+      </a>
+      <a class="nav-link" href="/" style="text-decoration:none;margin-top:8px;border:1px solid var(--border);background:var(--glass);">
+        <span class="nav-link-icon">🏠</span> Back to Satark Home
+      </a>
+    </div>
+    <div class="nav-panel-footer">
+      <p><strong>Satark Message &amp; UPI Guard</strong><br/>Google Messages + Gmail Shield</p>
+    </div>
+  </div>
+</div>
+
+<main class="page-shell">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title" data-gi18n="heroLine2">Messages, Gmail &amp; UPI Guard</h1>
+      <p class="page-sub" data-gi18n="heroDesc">
+        Scans unread SMS and Gmail previews in Chrome before you open them. Scam links and UPI collect traps get a red dot; everyday chats get a small green tick.
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <a class="btn-primary" href="https://messages.google.com/web" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:9px 18px;font-size:0.84rem;">
+          Open Google Messages Web ↗
+        </a>
+        <a class="btn-secondary" href="https://mail.google.com" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:9px 18px;font-size:0.84rem;">
+          Open Gmail ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-chip">
+        <strong id="cntRed" style="color:var(--red);">0</strong>
+        <span data-gi18n="statRed">Scams Flagged</span>
+      </div>
+      <div class="stat-chip">
+        <strong id="cntGreen" style="color:var(--green);">0</strong>
+        <span data-gi18n="statGreen">Safe Chats</span>
+      </div>
+      <div class="stat-chip">
+        <strong id="cntTotal">0</strong>
+        <span data-gi18n="statTotal">Total Checked</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="guard-grid" id="guard-workspace">
+    <!-- Left: Live Inbox -->
+    <section class="clean-card">
+      <div class="clean-card-head">
+        <h2 class="clean-card-title" data-gi18n="inboxTitle">Protected Inbox Feed</h2>
+        <div class="guard-filters">
+          <button class="fbtn active" data-filter="all" type="button">All</button>
+          <button class="fbtn" data-filter="red_dot" type="button">Red Dot</button>
+          <button class="fbtn" data-filter="green_tick" type="button">Safe</button>
+          <button id="clearFeedBtn" class="mini-btn" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="clean-card-body">
+        <div id="feedList" class="feed-list"></div>
+      </div>
+    </section>
+
+    <!-- Right: UPI & Message Check -->
+    <section class="clean-card" id="guard-scanner-panel">
+      <div class="clean-card-head">
+        <h2 class="clean-card-title" data-gi18n="upiTitle">Check a UPI Link or Message</h2>
+      </div>
+      <div class="mode-bar" id="guardSourceDock">
+        <button class="mode-pill active" data-channel="google_messages" type="button">SMS / Message</button>
+        <button class="mode-pill" data-channel="gmail" type="button">Email</button>
+        <button class="mode-pill" data-channel="manual_upi" type="button">UPI Link</button>
+      </div>
+      <input type="hidden" id="scanChannel" value="google_messages"/>
+
+      <div class="clean-card-body">
+        <div style="margin-bottom:12px;">
+          <label class="input-label" for="scanSender" data-gi18n="lblSender">Sender (Optional)</label>
+          <input id="scanSender" class="input-field" type="text" placeholder="e.g. +91-98xxx or SBI Alert <alert@gmail.com>"/>
+        </div>
+
+        <label class="input-label" for="scanText" data-gi18n="lblMessage">Message text or upi://pay link</label>
+        <textarea id="scanText" class="analyzer-textarea" style="min-height:110px;"
+          placeholder="Paste a suspicious SMS, email preview, or upi://pay?pa=... link..."></textarea>
+
+        <div class="preset-section">
+          <span class="preset-label" data-gi18n="sampleHint">Try an example:</span>
+          <div class="preset-row">
+            <button class="preset-btn" data-sample="upi_trap" type="button">Fake ₹5,000 Cashback UPI</button>
+            <button class="preset-btn" data-sample="apk_sms" type="button">Fake SBI KYC .APK SMS</button>
+            <button class="preset-btn" data-sample="gmail_spoof" type="button">Spoofed Bank Email</button>
+            <button class="preset-btn" data-sample="normal_chat" type="button">Normal Friend Chat</button>
+          </div>
+        </div>
+
+        <div class="action-bar" style="margin-top:16px;">
+          <span class="helper-note" data-gi18n="guardNote">Normal non-financial chats stay marked Safe.</span>
+          <button id="runGuardBtn" class="btn-primary" type="button">Check Message</button>
+        </div>
+
+        <div id="verdictBox" class="verdict-card hidden"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="/static/guard.js?v=2"></script>
+</body>
+</html>

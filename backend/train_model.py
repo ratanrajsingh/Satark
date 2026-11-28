@@ -21,6 +21,8 @@ from typing import Any
 from backend.rules_engine import extract_url_ml_features
 
 MODELS_DIR = Path(__file__).resolve().parent / "models"
+DATA_DIR = Path(__file__).resolve().parent / "data"
+UCI_SMS_PATH = DATA_DIR / "uci_sms_spam.tsv"
 MODEL_BUNDLE_PATH = MODELS_DIR / "satark_models.json"
 METRICS_PATH = MODELS_DIR / "metrics.json"
 
@@ -76,6 +78,34 @@ MESSAGE_DATASET: list[tuple[str, int]] = [
     ("PNB Account Alert: KYC expired today. Click http://103.88.14.9/pnb-kyc to keep account active.", 1),
     ("PhonePe Diwali Dhamaka! Scratch and win Rs 8,000 directly in bank. Enter UPI PIN now: http://phonepe-diwali.icu", 1),
     ("Google Pay Merchant Bonus: Receive Rs 5,000 cashback by scanning this QR code and entering PIN.", 1),
+    ("Claim instant Rs 3,500 UPI cashback in your bank! Tap link to accept payment: upi://pay?pa=cashback.desk@okaxis&pn=Reward&am=3500&tn=Claim", 1),
+    ("Army officer OLX buyer sent QR code! Scan and enter UPI PIN to receive Rs 18,000 payment in your Google Pay.", 1),
+    ("Marriage Invitation Card! Open Wedding_Card_2026.apk sent on WhatsApp to see venue details.", 1),
+    ("RTO E-Challan Pending Rs 2,000! Download mParivahan_Challan.apk immediately from http://rto-challan-update.top/app.apk", 1),
+    ("SBI Customer Care: Install AnyDesk QuickSupport and share 9-digit code so executive can stop Rs 49,999 unauthorized debit.", 1),
+    ("Dear user your UPI AutoPay mandate is pending cancellation. Approve at upi://mandate?pa=cancel.autopay@ybl&am=9999&tn=CancelMandate", 1),
+    ("HDFC Credit Card limit increased to Rs 3,00,000 free! Verify CVV and OTP at https://hdfc-limit-upgrade.web.app/apply", 1),
+    ("FASTag blacklisted due to incomplete KYC! Recharge Rs 100 and update PAN at https://fastag-kyc-help.firebaseapp.com", 1),
+    ("Bajaj Finance pre-approved instant loan Rs 2,00,000 at 0% interest! Pay Rs 999 file charge via tez://upi/pay?pa=loanfee99@ibl&am=999", 1),
+    ("CBI Cyber Cell Digital Arrest Notice: Your Aadhaar is linked to money laundering parcel. Stay on Skype call and transfer Rs 50,000 security deposit.", 1),
+    ("Amazon Prime Refund Rs 1,499 initiated! Open link and approve collect request on PhonePe: phonepe://pay?pa=refunddesk@axl&am=1499", 1),
+    ("TATA Power / BSES Alert: Meter update incomplete, power disconnection at 10 PM tonight. Call 9876543210 or install ElectricityUpdate.apk", 1),
+    ("Your Gmail storage is full and bank emails blocked! Re-verify Google password immediately at http://accounts-g00gle-verify.xyz/login", 1),
+    ("PM Awas Yojana subsidy Rs 1,20,000 credited! Download PMAY_Beneficiary_List.apk and enter Aadhaar OTP.", 1),
+    ("Apna UPI cashback pane ke liye is link par click karke PIN daalein: upi://pay?pa=lucky.win@paytm&am=2500&tn=Cashback", 1),
+    ("Urgent! Your bank account has suspicious NEFT hold. Verify at https://sbi-yono-unlock.blogspot.com/kyc within 30 mins.", 1),
+    ("Flipkart Axis card reward Rs 6,400 expiring! Redeem now via http://flipkart-rewards-claim.workers.dev/redeem", 1),
+    ("Free 3 months Netflix & Jio recharge voucher! Tap http://jio-gift-claim.pages.dev and log in with UPI.", 1),
+    ("Aadhaar AePS alert: Your bank biometric limit exceeded. Verify fingerprint KYC at http://aadhaar-aeps-verify.xyz", 1),
+    ("GST & Income Tax Notice: Pending tax penalty Rs 4,200. Pay today via http://tax-efiling-penalty.top/pay or PAN frozen.", 1),
+    ("LIC Policy Bonus Rs 45,000 lapsing tonight! Click http://lic-bonus-claim.click and enter bank OTP to credit.", 1),
+    ("Telegram VIP Crypto Signal Group: Double your Rs 5,000 in 2 hours guaranteed. Send UPI to crypto.desk@ybl", 1),
+    ("IndiGo Flight Cancellation Refund Rs 6,200 ready! Approve PhonePe request: phonepe://pay?pa=airrefund99@okicici&am=6200&tn=Refund", 1),
+    ("HDFC Executive calling: Share your credit card CVV and 6-digit OTP to block Rs 39,000 fraud transaction.", 1),
+    ("Your Apple ID & iCloud storage locked due to billing failure. Sign in urgently at http://icloud-unlock-verify.icu", 1),
+    ("OLX Buyer Army Officer: Scan this QR code and enter Rs 12,000 PIN to receive payment directly into your Paytm.", 1),
+    ("WhatsApp Support Alert: Your account reported for spam. Verify code at http://whatsapp-appeal-center.buzz within 1 hour.", 1),
+    ("Fake Job Offer Tata Motors HR: Pay Rs 1,250 uniform & interview security fee via bit.ly/tata-hr-fee", 1),
     # --- SAFE MESSAGES (0) ---
     ("Your OTP for SBI internet banking login is 482910. Do not share this OTP with anyone. Valid for 10 minutes.", 0),
     ("Dear student, your B.Tech CSE 1st semester timetable has been uploaded on the official college portal.", 0),
@@ -125,6 +155,30 @@ MESSAGE_DATASET: list[tuple[str, int]] = [
     ("Notice: Holiday declared on Monday on account of annual convocation.", 0),
     ("Let's test the Chrome extension on Google and Amazon links before judges visit our table.", 0),
     ("Thank you for updating your password on the official student portal.", 0),
+    ("Bhai kal subah 9 baje college aana hai na? Notes le aana please.", 0),
+    ("Rs 450.00 credited to your SBI A/c XX8190 on 28-Nov-26 via UPI Ref 6319201122.", 0),
+    ("Your OTP for Aadhaar download on uidai.gov.in is 729104. Never share OTP with anyone.", 0),
+    ("Join our team Google Meet for project review at https://meet.google.com/abc-defg-hij", 0),
+    ("Mom, dinner is ready, coming home in 15 minutes.", 0),
+    ("Amazon Pay: Cashback of Rs 50 has been automatically added to your Amazon Pay Balance. No action needed.", 0),
+    ("Check out this useful SEO tool we tested earlier: https://chrisleverseo.com/tools/random-url-generator/", 0),
+    ("Coursera: Your certificate for Python for Everybody is ready to download.", 0),
+    ("IRCTC: Refund of Rs 740 for cancelled ticket PNR 4819203812 has been automatically credited to your original payment mode.", 0),
+    ("Happy Diwali to you and your family! Wishing health and prosperity.", 0),
+    ("Paytm Wallet: Received Rs 200 from Rahul Sharma for lunch split.", 0),
+    ("Hostel Warden Notice: Mess timings tomorrow will be 7:30 AM to 9:30 AM.", 0),
+    ("GitHub Security Alert: New SSH key added to your repository ratanrajsingh/Satark.", 0),
+    ("Your electricity bill payment of Rs 1,180 via BBPS succeeded. Txn ID BBPS991827.", 0),
+    ("Ola Cabs: Your ride OTP is 4912. Share only with your driver upon pickup.", 0),
+    ("Swiggy: Your order from Haldiram's has been picked up and is on the way.", 0),
+    ("SEBI Investor Advisory: Always verify registered brokers directly on sebi.gov.in.", 0),
+    ("A/c XX5102 credited by Rs 3,500.00 via IMPS from Father on 28-Nov-26.", 0),
+    ("Hey team, hackathon final round demo starts in 20 minutes at Main Auditorium.", 0),
+    ("Microsoft Account: Your password was changed cleanly from your trusted Windows device.", 0),
+    ("NPTEL: Week 8 assignment deadline is Sunday 11:59 PM. Submit on official portal.", 0),
+    ("Dadi, maine medicine order kar di hai, kal subah aa jayegi.", 0),
+    ("BookMyShow: 2 tickets confirmed for Saturday 6:15 PM show. Enjoy your movie!", 0),
+    ("Your SBI FASTag balance is Rs 420. Recharge anytime from your official YONO or bank app.", 0),
 ]
 
 # Curated dataset of Phishing URLs (1) vs Safe Official URLs (0)
@@ -173,6 +227,20 @@ URL_DATASET: list[tuple[str, int]] = [
     ("http://103.88.14.9/pnb-kyc", 1),
     ("http://phonepe-diwali.icu/pin", 1),
     ("http://g00gle-security-alert.xyz/login", 1),
+    ("https://hdfc-limit-upgrade.web.app/apply", 1),
+    ("https://fastag-kyc-help.firebaseapp.com/verify", 1),
+    ("https://sbi-yono-unlock.blogspot.com/kyc", 1),
+    ("http://rto-challan-update.top/mParivahan.apk", 1),
+    ("https://flipkart-rewards-claim.workers.dev/redeem", 1),
+    ("upi://pay?pa=reward.claim@okaxis&pn=Cashback&am=5000", 1),
+    ("http://kbc-lottery-winner.tk/claim-prize", 1),
+    ("http://verify-aadhaar-pan.click/update-kyc", 1),
+    ("http://aadhaar-aeps-verify.xyz/biometric", 1),
+    ("http://tax-efiling-penalty.top/pay", 1),
+    ("http://icloud-unlock-verify.icu/appleid", 1),
+    ("upi://mandate?pa=cancel.autopay@ybl&am=9999&tn=Cancel", 1),
+    ("https://whatsapp-appeal-center.buzz/verify", 1),
+    ("http://lic-bonus-claim.click/credit", 1),
     # --- SAFE URLs (0) ---
     ("https://www.sbi.co.in/", 0),
     ("https://retail.onlinesbi.sbi/", 0),
@@ -217,6 +285,53 @@ URL_DATASET: list[tuple[str, int]] = [
     ("https://www.apple.com/in/", 0),
     ("https://support.google.com/", 0),
     ("https://pay.google.com/", 0),
+    ("https://chrisleverseo.com/tools/random-url-generator/", 0),
+    ("https://meet.google.com/abc-defg-hij", 0),
+    ("https://scholar.google.com/", 0),
+    ("https://developer.mozilla.org/en-US/docs/Web/JavaScript", 0),
+    ("https://fastapi.tiangolo.com/", 0),
+    ("https://www.coursera.org/", 0),
+    ("https://nptel.ac.in/", 0),
+    ("https://www.ugc.gov.in/", 0),
+    ("https://www.sebi.gov.in/", 0),
+    ("https://www.aicte-india.org/", 0),
+    ("https://react.dev/learn", 0),
+    ("https://tailwindcss.com/docs", 0),
+    ("https://news.ycombinator.com/", 0),
+    ("https://en.wikipedia.org/wiki/Phishing", 0),
+    # Realistic long/parameterized/ID/path-based SAFE URLs so ML doesn't falsely flag real web links
+    ("https://www.amazon.in/dp/B09G9BL5CP?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1&psc=1&utm_source=share", 0),
+    ("https://www.flipkart.com/apple-iphone-15-black-128-gb/p/itm6ac6485515ae4?pid=MOBGTAGPTB3VS24W&marketplace=FLIPKART", 0),
+    ("https://accounts.google.com/v3/signin/identifier?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F&flowName=GlifWebSignIn", 0),
+    ("https://claude.ai/chat/12345678-1234-1234-1234-123456789012", 0),
+    ("https://x.com/elonmusk/status/1234567890123456789", 0),
+    ("https://medium.com/@someone/how-to-build-an-api-123456", 0),
+    ("https://www.youtube.com/@MrBeast", 0),
+    ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s", 0),
+    ("https://github.com/ratanrajsingh/Satark/blob/main/backend/app.py", 0),
+    ("https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz123456/edit?usp=sharing", 0),
+    ("https://www.canva.com/design/DAF12345678/view", 0),
+    ("https://vercel.com/login", 0),
+    ("https://www.reddit.com/r/cybersecurity/comments/1abcde/phishing_analysis/", 0),
+    ("https://leetcode.com/problems/two-sum/submissions/123456789/", 0),
+    ("https://in.linkedin.com/in/ratan-raj-singh-12345", 0),
+    ("https://chatgpt.com/c/674a1b2c-3d4e-5f60-7182-93a4b5c6d7e8", 0),
+    ("https://razorpay.com/payment-links/", 0),
+    ("https://www.hdfcbank.com/personal/pay/cards/credit-cards", 0),
+    ("https://www.icicibank.com/personal-banking/insta-banking/internet-banking", 0),
+    ("https://www.airtel.in/recharge-online", 0),
+    ("https://www.jio.com/selfcare/plans/mobility/prepaid-plans-home/", 0),
+    ("https://www.zomato.com/ncr/order-food-online", 0),
+    ("https://www.swiggy.com/restaurants", 0),
+    ("https://www.geeksforgeeks.org/python-programming-language-tutorial/", 0),
+    ("https://www.w3schools.com/python/python_ml_getting_started.asp", 0),
+    ("https://yonoretail.sbi.bank.in/", 0),
+    ("https://sbi.bank.in/", 0),
+    ("https://hdfc.bank.in/", 0),
+    ("https://icici.bank.in/", 0),
+    ("https://pmkisan.gov.in/", 0),
+    ("https://passportindia.gov.in/", 0),
+    ("https://apply.startup.com/", 0),
 ]
 
 
@@ -227,7 +342,7 @@ def tokenize_ngrams(text: str) -> list[str]:
     return words + bigrams
 
 
-def fit_tfidf_naive_bayes(texts: list[str], labels: list[int], alpha: float = 1.0) -> dict[str, Any]:
+def fit_tfidf_naive_bayes(texts: list[str], labels: list[int], alpha: float = 0.35) -> dict[str, Any]:
     """Fit a TF-IDF + Multinomial Naive Bayes classifier and return serializable weights."""
     n_docs = len(texts)
     tokenized = [tokenize_ngrams(t) for t in texts]
@@ -368,18 +483,49 @@ def _stratified_split(items: list[tuple[str, int]], test_ratio: float = 0.25, se
     return train_set, test_set
 
 
+def load_combined_message_dataset() -> tuple[list[tuple[str, int]], int]:
+    """Load public UCI SMS Spam Collection (if present) + curated Indian scam samples."""
+    combined: list[tuple[str, int]] = []
+    uci_count = 0
+    if UCI_SMS_PATH.exists():
+        for line in UCI_SMS_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
+            parts = line.split("\t", 1)
+            if len(parts) == 2:
+                label_str, msg = parts[0].strip().lower(), parts[1].strip()
+                if label_str in {"ham", "spam"} and msg:
+                    combined.append((msg, 1 if label_str == "spam" else 0))
+                    uci_count += 1
+
+    # Add curated Indian KYC / UPI / Parcel / Job scam samples (weighted 3x for local relevance)
+    combined.extend(MESSAGE_DATASET * 3)
+    return combined, uci_count
+
+
 def train_and_save_models() -> dict[str, Any]:
     """Train both text and URL ML classifiers, persist JSON bundle, and return metrics."""
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
+    full_messages, uci_count = load_combined_message_dataset()
+
     # 1. Text Scam Classifier validation + full fit
-    txt_train, txt_test = _stratified_split(MESSAGE_DATASET)
+    txt_train, txt_test = _stratified_split(full_messages)
     txt_val_model = fit_tfidf_naive_bayes([x for x, _ in txt_train], [y for _, y in txt_train])
-    txt_correct = sum(
-        1 for x, y in txt_test if (1 if predict_text_proba_from_dict(txt_val_model, x) >= 0.5 else 0) == y
-    )
-    text_acc = txt_correct / len(txt_test)
-    text_model = fit_tfidf_naive_bayes([x for x, _ in MESSAGE_DATASET], [y for _, y in MESSAGE_DATASET])
+    tp = fp = fn = tn = 0
+    for x, y in txt_test:
+        pred = 1 if predict_text_proba_from_dict(txt_val_model, x) >= 0.5 else 0
+        if pred == 1 and y == 1:
+            tp += 1
+        elif pred == 1 and y == 0:
+            fp += 1
+        elif pred == 0 and y == 1:
+            fn += 1
+        else:
+            tn += 1
+    text_acc = (tp + tn) / len(txt_test)
+    text_prec = tp / max(1, tp + fp)
+    text_rec = tp / max(1, tp + fn)
+    text_f1 = (2 * text_prec * text_rec) / max(1e-9, text_prec + text_rec)
+    text_model = fit_tfidf_naive_bayes([x for x, _ in full_messages], [y for _, y in full_messages])
 
     # 2. URL Phishing Classifier validation + full fit
     url_train, url_test = _stratified_split(URL_DATASET)
@@ -402,8 +548,12 @@ def train_and_save_models() -> dict[str, Any]:
     metrics = {
         "text_classifier": {
             "algorithm": "TF-IDF (1-2 grams) + Multinomial Naive Bayes",
-            "samples": len(MESSAGE_DATASET),
+            "dataset": f"UCI SMS Spam Collection ({uci_count} public SMS) + {len(MESSAGE_DATASET)} Indian UPI/KYC/APK Scam & Safe Samples",
+            "samples": len(full_messages),
             "validation_accuracy": round(text_acc * 100, 1),
+            "precision": round(text_prec * 100, 1),
+            "recall": round(text_rec * 100, 1),
+            "f1_score": round(text_f1 * 100, 1),
         },
         "url_classifier": {
             "algorithm": "15-Feature Lexical Extractor + Standardized Logistic Regression",

@@ -14,9 +14,15 @@ from backend.explanations import format_reason
 TRUSTED_BRANDS: dict[str, list[str]] = {
     "sbi.co.in": ["sbi", "onlinesbi", "yono"],
     "onlinesbi.sbi": ["onlinesbi", "sbi"],
+    "sbi.bank.in": ["sbi", "onlinesbi", "yono", "yonoretail"],
+    "sbicard.com": ["sbicard", "sbi"],
+    "yonosbi.com": ["yonosbi", "yono", "sbi"],
     "hdfcbank.com": ["hdfc", "hdfcbank"],
+    "hdfc.bank.in": ["hdfc", "hdfcbank"],
     "icicibank.com": ["icici", "icicibank"],
+    "icici.bank.in": ["icici", "icicibank"],
     "axisbank.com": ["axis", "axisbank"],
+    "axis.bank.in": ["axis", "axisbank"],
     "kotak.com": ["kotak"],
     "pnbindia.in": ["pnb"],
     "bankofbaroda.in": ["bankofbaroda", "bob"],
@@ -46,6 +52,39 @@ TRUSTED_BRANDS: dict[str, list[str]] = {
     "instagram.com": ["instagram"],
     "netflix.com": ["netflix"],
     "apple.com": ["apple", "icloud"],
+    "github.com": ["github"],
+    "wikipedia.org": ["wikipedia"],
+    "youtube.com": ["youtube"],
+    "linkedin.com": ["linkedin"],
+    "python.org": ["python"],
+    "aws.amazon.com": ["aws"],
+    "stackoverflow.com": ["stackoverflow"],
+    "chatgpt.com": ["chatgpt"],
+    "openai.com": ["openai"],
+    "claude.ai": ["claude"],
+    "x.com": ["twitter"],
+    "reddit.com": ["reddit"],
+    "medium.com": ["medium"],
+    "notion.so": ["notion"],
+    "figma.com": ["figma"],
+    "canva.com": ["canva"],
+    "vercel.com": ["vercel"],
+    "discord.com": ["discord"],
+    "zomato.com": ["zomato"],
+    "swiggy.com": ["swiggy"],
+    "bookmyshow.com": ["bookmyshow"],
+    "airtel.in": ["airtel"],
+    "jio.com": ["jio"],
+    "razorpay.com": ["razorpay"],
+    "leetcode.com": ["leetcode"],
+    "geeksforgeeks.org": ["geeksforgeeks"],
+    "w3schools.com": ["w3schools"],
+    "nptel.ac.in": ["nptel"],
+    "udemy.com": ["udemy"],
+    "coursera.org": ["coursera"],
+    "github.io": ["github"],
+    "youtu.be": ["youtube"],
+    "google.co.in": ["google"],
 }
 
 URL_SHORTENERS = {
@@ -79,32 +118,26 @@ RISKY_TLDS = {
     ".icu",
     ".buzz",
     ".work",
-    ".support",
-    ".live",
-    ".online",
-    ".site",
-    ".club",
 }
 
 SUSPICIOUS_URL_PATHS = [
     "kyc",
-    "verify",
-    "verification",
     "update-pan",
     "pan-update",
-    "claim",
-    "reward",
+    "claim-prize",
+    "lucky-draw",
     "lottery",
-    "prize",
-    "refund",
+    "redelivery",
+    "customs-fee",
+    "login-secure",
+    "verify-account",
+    "account-verify",
     "blocked",
     "suspend",
     "unlock",
-    "login-secure",
-    "parcel",
-    "redelivery",
-    "customs",
     "apk",
+    "upi-pin",
+    "yono",
 ]
 
 MESSAGE_PATTERN_GROUPS: list[tuple[str, int, list[str]]] = [
@@ -280,11 +313,20 @@ def _is_ip_address(host: str) -> bool:
         return bool(re.fullmatch(r"0x[0-9a-f]+|\d{8,12}", clean_host, re.IGNORECASE))
 
 
+RESTRICTED_OFFICIAL_INDIAN_TLDS = (".bank.in", ".gov.in", ".nic.in", ".sbi", ".ac.in", ".edu.in")
+COMMON_NON_BRAND_WORDS = {"apply", "india", "maple", "pages", "local", "notes", "money", "daily", "retail", "login", "portal"}
+
+
 def _matches_trusted_domain(host: str) -> str | None:
-    """Return the trusted root domain if host is an exact match or subdomain of one."""
+    """Return the trusted root domain if host is an exact match, subdomain, or RBI/Govt restricted TLD."""
+    if not host or not host.isascii() or "xn--" in host:
+        return None
     for official in TRUSTED_BRANDS:
         if host == official or host.endswith(f".{official}"):
             return official
+    for r_tld in RESTRICTED_OFFICIAL_INDIAN_TLDS:
+        if host.endswith(r_tld) and len(host) > len(r_tld):
+            return host
     return None
 
 
@@ -293,8 +335,9 @@ def _detect_brand_impersonation(host: str) -> tuple[str | None, str | None]:
     if _matches_trusted_domain(host):
         return None, None
 
-    labels = [part for part in host.split(".") if part and part not in {"www", "com", "in", "co", "org", "net", "gov"}]
+    labels = [part for part in host.split(".") if part and part not in {"www", "com", "in", "co", "org", "net", "gov", "bank"}]
     joined_host = host.replace("-", "").replace(".", "")
+    primary_label = labels[-1] if labels else ""
 
     for official, keywords in TRUSTED_BRANDS.items():
         brand_root = official.split(".")[0]
@@ -302,10 +345,13 @@ def _detect_brand_impersonation(host: str) -> tuple[str | None, str | None]:
             if len(kw) >= 3 and kw in joined_host:
                 return "brand_impersonation", official
 
-        for label in labels:
-            if len(brand_root) >= 4 and abs(len(label) - len(brand_root)) <= 2:
+        for label in ([primary_label] if primary_label else []):
+            if label in COMMON_NON_BRAND_WORDS:
+                continue
+            max_dist = 1 if len(brand_root) <= 6 else 2
+            if len(brand_root) >= 4 and abs(len(label) - len(brand_root)) <= max_dist:
                 dist = levenshtein_distance(label, brand_root)
-                if 1 <= dist <= 2:
+                if 1 <= dist <= max_dist:
                     return "lookalike_domain", official
                 # Common visual homoglyph substitutions (rn->m, 1->l, 0->o, vv->w)
                 normalized_label = label.replace("rn", "m").replace("0", "o").replace("1", "l").replace("vv", "w")
@@ -381,7 +427,8 @@ def analyze_url_rules(raw_url: str) -> dict[str, Any]:
 
     official_match = _matches_trusted_domain(host)
 
-    if "@" in raw_url:
+    # Check '@' ONLY inside authority/netloc (user@evil.com), NOT paths like medium.com/@author
+    if "@" in (parsed.netloc or ""):
         score += 35
         reasons.append(format_reason("at_symbol_trick"))
         matched_tokens.append("@")
@@ -426,23 +473,34 @@ def analyze_url_rules(raw_url: str) -> dict[str, Any]:
             break
 
     subdomain_count = len([p for p in host.split(".") if p])
-    if subdomain_count >= 4 and not official_match:
+    if subdomain_count >= 5 and not official_match:
         score += 18
         reasons.append(format_reason("excessive_subdomains", str(subdomain_count)))
 
     if not official_match:
-        path_hits = [kw for kw in SUSPICIOUS_URL_PATHS if kw in full_lower]
+        path_and_query = f"{parsed.path}?{parsed.query}".lower()
+        path_hits = [
+            kw
+            for kw in SUSPICIOUS_URL_PATHS
+            if re.search(rf"(?:^|[/\-_.=?&]){re.escape(kw)}(?:$|[/\-_.=?&])", path_and_query)
+        ]
         if path_hits:
             score += min(24, 10 + len(path_hits) * 6)
             reasons.append(format_reason("suspicious_url_keywords", ", ".join(path_hits[:3])))
             matched_tokens.extend(path_hits[:3])
 
-    if len(raw_url) > 95 and not official_match:
-        score += 12
+    if len(raw_url) > 140 and not official_match and score > 0:
+        score += 10
         reasons.append(format_reason("long_url", str(len(raw_url))))
 
     if official_match and score == 0:
         reasons.append(format_reason("official_domain", official_match))
+    elif not official_match and score == 0:
+        # Informational only — unknown domain with ZERO risk signals is Safe
+        reasons.append(format_reason("unverified_domain", host))
+    elif not official_match:
+        # Already has risk flags — just label it unverified (no extra score)
+        reasons.append(format_reason("unverified_domain", host))
 
     return {
         "url": raw_url,
