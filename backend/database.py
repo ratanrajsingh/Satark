@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-DB_PATH = Path(__file__).resolve().parent.parent / "satark_history.db"
+DB_PATH = (
+    Path("/tmp/satark_history.db")
+    if os.getenv("AWS_LAMBDA_FUNCTION_NAME")
+    else Path(__file__).resolve().parent.parent / "satark_history.db"
+)
 
 
 @contextmanager

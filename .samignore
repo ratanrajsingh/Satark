@@ -1,0 +1,14 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+docs/
+extension/
+tests/
+satark_history.db
+*.db
+.env
+.vscode/
+backend/bin/
+backend/data/

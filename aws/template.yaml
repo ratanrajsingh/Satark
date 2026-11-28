@@ -1,10 +1,10 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Satark (SW-16) — Phishing Link & Scam Message Checker API on AWS Lambda + API Gateway
+Description: Satark (SW-16) — Phishing Link, UPI Guard & Safe Mirror API on AWS Lambda + API Gateway
 
 Globals:
   Function:
-    Timeout: 20
+    Timeout: 25
     MemorySize: 512
     Runtime: python3.12
 
@@ -17,15 +17,27 @@ Resources:
       Environment:
         Variables:
           SATARK_ENABLE_AWS: "false"
-          AWS_REGION: "ap-south-1"
+          SATARK_AWS_REGION: "ap-south-1"
+          BEDROCK_REGION: "us-east-1"
+          BEDROCK_MODEL_ID: "anthropic.claude-3-haiku-20240307-v1:0"
       Policies:
         - ComprehendReadOnly
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "*"
       Events:
         AnalyzeApi:
           Type: HttpApi
           Properties:
             Path: /{proxy+}
             Method: ANY
+        RootApi:
+          Type: HttpApi
+          Properties:
+            Path: /
+            Method: GET
 
 Outputs:
   SatarkApiUrl:

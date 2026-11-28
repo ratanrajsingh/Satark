@@ -1,8 +1,10 @@
-"""Screenshot & Image text extraction for Satark using built-in Windows OCR."""
+"""Screenshot & Image text extraction for Satark (Windows WinRT OCR + Linux Tesseract fallback)."""
 
 from __future__ import annotations
 
+import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -44,11 +46,10 @@ try {
 
 
 def extract_text_from_image_bytes(image_bytes: bytes, suffix: str = ".png") -> str:
-    """Save uploaded image to a temp PNG and extract text via Windows WinRT OCR."""
+    """Extract text from uploaded image bytes cleanly on Windows or Linux cloud containers."""
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
         img_path = tmp_path / "scan_target.png"
-        script_path = tmp_path / "run_ocr.ps1"
 
         # Normalize any image format (JPG, WEBP, PNG) into clean RGB PNG via Pillow
         raw_path = tmp_path / f"raw{suffix}"
@@ -56,24 +57,37 @@ def extract_text_from_image_bytes(image_bytes: bytes, suffix: str = ".png") -> s
         with Image.open(raw_path) as im:
             im.convert("RGB").save(img_path, format="PNG")
 
-        script_path.write_text(OCR_PS_SCRIPT, encoding="utf-8")
+        if sys.platform.startswith("win") and shutil.which("powershell.exe"):
+            script_path = tmp_path / "run_ocr.ps1"
+            script_path.write_text(OCR_PS_SCRIPT, encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-File",
+                    str(script_path),
+                    "-ImagePath",
+                    str(img_path),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            return (proc.stdout or "").strip() if proc.returncode == 0 else ""
 
-        proc = subprocess.run(
-            [
-                "powershell.exe",
-                "-NoProfile",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                str(script_path),
-                "-ImagePath",
-                str(img_path),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=15,
-            check=False,
-        )
-        if proc.returncode != 0:
-            return ""
-        return (proc.stdout or "").strip()
+        # Cloud Linux / Docker fallback using tesseract-ocr when available
+        tesseract_bin = shutil.which("tesseract")
+        if tesseract_bin:
+            proc = subprocess.run(
+                [tesseract_bin, str(img_path), "stdout", "--psm", "6"],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            return (proc.stdout or "").strip() if proc.returncode == 0 else ""
+
+        return ""

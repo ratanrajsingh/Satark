@@ -43,7 +43,7 @@ def analyze_with_aws_optional(
     try:
         import boto3  # type: ignore
 
-        region = os.getenv("AWS_REGION", "ap-south-1")
+        region = os.getenv("SATARK_AWS_REGION") or os.getenv("AWS_REGION", "ap-south-1")
         comprehend = boto3.client("comprehend", region_name=region)
         comp_resp = comprehend.detect_sentiment(Text=text[:4500], LanguageCode="en")
         status["comprehend_used"] = True

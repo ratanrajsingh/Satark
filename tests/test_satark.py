@@ -291,6 +291,31 @@ class SatarkUnitAndApiTests(unittest.TestCase):
         self.assertEqual(feed["stats"]["total_locks"], 1)
         self.assertEqual(feed["stats"]["credentials_saved"], 1)
 
+    def test_aws_lambda_mangum_event(self) -> None:
+        from aws.lambda_handler import handler
+
+        event = {
+            "version": "2.0",
+            "routeKey": "POST /api/analyze",
+            "rawPath": "/api/analyze",
+            "rawQueryString": "",
+            "headers": {"content-type": "application/json"},
+            "requestContext": {
+                "accountId": "123456789012",
+                "apiId": "satarkapi",
+                "http": {"method": "POST", "path": "/api/analyze", "protocol": "HTTP/1.1", "sourceIp": "127.0.0.1"},
+                "requestId": "test-req-1",
+                "stage": "$default",
+            },
+            "body": json.dumps({"text": "URGENT: SBI KYC blocked http://sbi-kyc-update.xyz", "source": "aws-test"}),
+            "isBase64Encoded": False,
+        }
+        resp = handler(event, {})
+        self.assertEqual(resp["statusCode"], 200)
+        payload = json.loads(resp["body"])
+        self.assertEqual(payload["risk_level"], "Dangerous")
+        self.assertGreaterEqual(payload["risk_score"], 65)
+
     def test_live_http_server_roundtrip(self) -> None:
         proc = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "backend.app:app", "--host", "127.0.0.1", "--port", "8765"],
