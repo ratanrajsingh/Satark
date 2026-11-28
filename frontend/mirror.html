@@ -9,18 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/static/styles.css?v=8"/>
   <style>
-    .page-shell{padding:84px 24px 72px;max-width:1120px;margin:0 auto}
-    .page-head{margin-bottom:24px}
-    .page-title{font-family:var(--head);font-size:clamp(1.6rem,3vw,2.1rem);font-weight:700;letter-spacing:-0.02em;color:var(--t1);margin-bottom:6px}
-    .page-sub{font-size:0.9rem;color:var(--t2);max-width:650px;line-height:1.55}
-
+    .mirror-hero{min-height:76vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:104px 24px 48px}
+    .mirror-accent{background:linear-gradient(135deg,#22d3ee 0%,var(--blue2) 55%,#a78bfa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .mirror-workspace{padding:16px 24px 80px}
     .mirror-grid{display:grid;grid-template-columns:0.95fr 1.15fr;gap:20px;align-items:start}
     @media(max-width:960px){.mirror-grid{grid-template-columns:1fr}}
 
-    .clean-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden}
-    .clean-card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-    .clean-card-title{font-family:var(--head);font-size:1rem;font-weight:700;color:var(--t1)}
-    .clean-card-body{padding:20px}
+    .panel-head{padding:18px 24px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .panel-title{font-family:var(--head);font-size:1.02rem;font-weight:700;color:var(--t1)}
+    .status-badge{font-size:0.76rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--border);color:var(--t2)}
 
     .wireframe-screen{background:var(--bg1);border:1px solid var(--border2);border-radius:14px;overflow:hidden}
     .wire-bar{padding:8px 14px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border);font-size:0.74rem;color:var(--t3);display:flex;justify-content:space-between}
@@ -42,8 +39,7 @@
     .hop-badge{padding:2px 8px;border-radius:999px;font-weight:700;font-size:0.7rem;background:rgba(79,141,255,0.14);color:var(--blue2);flex-shrink:0}
     .sink-card{padding:10px 12px;border-radius:10px;margin-bottom:7px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);font-size:0.81rem;color:#fecaca;word-break:break-all}
     .tls-box{padding:10px 12px;border-radius:10px;background:var(--bg1);border:1px solid var(--border);font-size:0.81rem;color:var(--t2);line-height:1.5}
-    .empty-xray{padding:40px 18px;text-align:center;color:var(--t3);font-size:0.86rem;line-height:1.65}
-    .status-badge{font-size:0.76rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--border);color:var(--t2)}
+    .empty-xray{padding:44px 18px;text-align:center;color:var(--t3);font-size:0.86rem;line-height:1.65}
   </style>
 </head>
 <body>
@@ -85,12 +81,18 @@
 <div class="nav-overlay" id="navOverlay">
   <div class="nav-backdrop" id="navBackdrop"></div>
   <div class="nav-panel">
-    <p class="nav-panel-label">Navigation</p>
+    <p class="nav-panel-label">Safe Mirror</p>
     <div class="nav-links">
+      <button class="nav-link active" data-scroll="mirror-top" type="button">
+        <span class="nav-link-icon">🔮</span> Overview
+      </button>
+      <button class="nav-link" data-scroll="mirror-workspace" type="button">
+        <span class="nav-link-icon">🔍</span> Inspect a Link
+      </button>
       <a class="nav-link" href="/guard" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
         <span class="nav-link-icon">🛡</span> Messages &amp; UPI Guard ↗
       </a>
-      <a class="nav-link" href="/sanity-lock" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+      <a class="nav-link" href="/sanity-lock" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#fde68a;">
         <span class="nav-link-icon">🔒</span> 20s Sanity Lock ↗
       </a>
       <a class="nav-link" href="/" style="text-decoration:none;margin-top:8px;border:1px solid var(--border);background:var(--glass);">
@@ -103,26 +105,52 @@
   </div>
 </div>
 
-<main class="page-shell">
-  <div class="page-head">
-    <h1 class="page-title">Safe Mirror — Peek Inside a Link Before Opening</h1>
-    <p class="page-sub">
+<!-- HERO (matches Satark Home Apple-dark aesthetic) -->
+<section class="mirror-hero" id="mirror-top">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-blob hero-blob-3"></div>
+
+  <div class="hero-inner container">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      Safe Webpage Preview
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line">Peek inside any link</span>
+      <span class="line mirror-accent">without opening it.</span>
+    </h1>
+
+    <p class="hero-sub">
       Checks a suspicious webpage safely from the server with JavaScript and downloads turned off, reveals redirects and SSL details, and catches hidden stealer forms or scripts.
     </p>
-  </div>
 
+    <div class="hero-ctas">
+      <button class="cta-primary" onclick="scrollToSection('mirror-workspace')">
+        Open Safe Mirror <span class="cta-arrow">→</span>
+      </button>
+      <a class="cta-ghost" href="/guard" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+        Messages &amp; UPI Guard ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- WORKSPACE -->
+<section class="mirror-workspace container-lg" id="mirror-workspace">
   <div class="mirror-grid">
-    <!-- Left: URL Input -->
-    <section class="clean-card">
-      <div class="clean-card-head">
-        <h2 class="clean-card-title">Inspect a Link</h2>
+
+    <div class="checker-card reveal visible" style="margin-bottom:0;">
+      <div class="panel-head">
+        <h2 class="panel-title">Inspect a Link</h2>
       </div>
       <div class="mode-bar" id="mirrorModeDock">
         <button class="mode-pill active" data-mmode="live" type="button">Live URL</button>
         <button class="mode-pill" data-mmode="html" type="button">Paste HTML Source</button>
       </div>
 
-      <div class="clean-card-body">
+      <div class="card-body">
         <div style="margin-bottom:14px;">
           <label class="input-label" for="mirrorUrlInput">Website link to inspect</label>
           <input id="mirrorUrlInput" class="input-field" type="text"
@@ -136,7 +164,7 @@
         </div>
 
         <div class="preset-section">
-          <span class="preset-label">Try an example:</span>
+          <span class="preset-label">Try an example →</span>
           <div class="preset-row">
             <button class="preset-btn" data-mpreset="live_seo" type="button">Live: chrisleverseo.com</button>
             <button class="preset-btn" data-mpreset="live_python" type="button">Live: docs.python.org</button>
@@ -145,28 +173,35 @@
           </div>
         </div>
 
-        <div class="action-bar" style="margin-top:18px;">
+        <div class="action-bar">
           <span class="helper-note">Scripts, cookies, and automatic downloads stay blocked.</span>
           <button id="runMirrorBtn" class="btn-primary" type="button">Inspect Safely</button>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- Right: Inspection Output -->
-    <section class="clean-card">
-      <div class="clean-card-head">
-        <h2 class="clean-card-title">Safe Preview &amp; Findings</h2>
+    <div class="checker-card reveal reveal-delay-1 visible" style="margin-bottom:0;">
+      <div class="panel-head">
+        <h2 class="panel-title">Safe Preview &amp; Findings</h2>
         <span id="mirrorVerdictPill" class="status-badge">Ready</span>
       </div>
-      <div class="clean-card-body" id="mirrorOutput">
+      <div class="card-body" id="mirrorOutput">
         <div class="empty-xray">
           Enter a website link on the left or click an example.<br/>
           Satark will fetch the page safely, list any redirects or hidden credential forms, and show a text preview without exposing your browser.
         </div>
       </div>
-    </section>
+    </div>
+
   </div>
-</main>
+</section>
+
+<footer class="footer">
+  <strong>Satark • सतर्क</strong> — OVERCLOCK 26' AWS Hackathon | Team Zero Gravity (SW-16) &nbsp;·&nbsp;
+  Cyber Helpline: <a href="tel:1930">1930</a> &nbsp;·&nbsp; <a href="https://cybercrime.gov.in" target="_blank">cybercrime.gov.in</a>
+</footer>
+
+<button id="scrollTopBtn" class="scroll-top-btn" type="button" title="Back to top">↑ Back to Top</button>
 
 <script src="/static/mirror.js?v=1"></script>
 </body>
